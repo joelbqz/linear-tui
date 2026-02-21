@@ -7,16 +7,18 @@ export async function listCommand(args: string[]): Promise<void> {
   const { flags } = parseFlags(args);
   const { config, client } = await resolveCliConfig(flags);
 
+  const teamId = config.teamId;
+
   const filter: IssueFilter = {
-    teamId: (typeof flags.team === "string" ? flags.team : null) ?? config.team,
-    projectId: (typeof flags.project === "string" ? flags.project : null) ?? config.project,
+    teamId,
+    projectId: config.projectId,
     first: typeof flags.limit === "string" ? parseInt(flags.limit, 10) : 25,
   };
 
   if (typeof flags.status === "string") {
     const statusName = flags.status;
     const { getWorkflowStates } = await import("../../api/metadata.ts");
-    const states = await getWorkflowStates(client, filter.teamId ?? config.team);
+    const states = await getWorkflowStates(client, teamId);
     const match = states.find(
       (s) => s.name.toLowerCase() === statusName.toLowerCase(),
     );
@@ -30,7 +32,7 @@ export async function listCommand(args: string[]): Promise<void> {
       filter.assigneeId = viewer.id;
     } else {
       const { getMembers } = await import("../../api/metadata.ts");
-      const members = await getMembers(client, filter.teamId ?? config.team);
+      const members = await getMembers(client, teamId);
       const match = members.find(
         (m) =>
           m.displayName.toLowerCase().includes(assigneeName.toLowerCase()) ||
@@ -43,7 +45,7 @@ export async function listCommand(args: string[]): Promise<void> {
   if (typeof flags.label === "string") {
     const labelName = flags.label;
     const { getLabels } = await import("../../api/metadata.ts");
-    const labels = await getLabels(client, filter.teamId ?? config.team);
+    const labels = await getLabels(client, teamId);
     const match = labels.find(
       (l) => l.name.toLowerCase() === labelName.toLowerCase(),
     );

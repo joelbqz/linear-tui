@@ -51,18 +51,25 @@ export async function writeLocalConfig(
 
 export interface ResolvedConfig {
   workspace: string;
+  /** Team key (e.g. "ENG") — human-readable, used for display */
   team: string;
+  /** Team UUID — used for all API calls */
+  teamId: string;
+  /** Project name — human-readable, used for display */
   project?: string;
+  /** Project UUID — used for API calls */
+  projectId?: string;
 }
 
 /**
  * Resolve config from CLI flags → local file → null.
+ * Returns a partial config (without IDs). Call resolveIds() to fill in UUIDs.
  */
 export function resolveConfig(flags: {
   workspace?: string;
   team?: string;
   project?: string;
-}, localConfig: LocalConfig | null): ResolvedConfig | null {
+}, localConfig: LocalConfig | null): { workspace: string; team: string; project?: string } | null {
   const workspace = flags.workspace ?? localConfig?.workspace;
   const team = flags.team ?? localConfig?.team;
 
@@ -72,5 +79,47 @@ export function resolveConfig(flags: {
     workspace,
     team,
     project: flags.project ?? localConfig?.project,
+  };
+}
+
+/**
+ * Resolve team key and project name to UUIDs.
+ */
+export async function resolveIds(
+  client: import("@linear/sdk").LinearClient,
+  partial: { workspace: string; team: string; project?: string },
+): Promise<ResolvedConfig> {
+  // Resolve team key → ID
+  const teams = await client.teams();
+  const team = teams.nodes.find(
+    (t) => t.key.toLowerCase() === partial.team.toLowerCase() || t.id === partial.team,
+  );
+  if (!team) {
+    throw new Error(
+      `Team "${partial.team}" not found. Available: ${teams.nodes.map((t) => t.key).join(", ")}`,
+    );
+  }
+
+  // Resolve project name → ID (optional)
+  let projectId: string | undefined;
+  if (partial.project) {
+    const projects = await client.projects({
+      filter: { accessibleTeams: { id: { eq: team.id } } } as Record<string, unknown>,
+    });
+    const project = projects.nodes.find(
+      (p) => p.name.toLowerCase() === partial.project!.toLowerCase() || p.id === partial.project,
+    );
+    if (project) {
+      projectId = project.id;
+    }
+    // Don't throw if project not found — just omit it
+  }
+
+  return {
+    workspace: partial.workspace,
+    team: team.key,
+    teamId: team.id,
+    project: partial.project,
+    projectId,
   };
 }

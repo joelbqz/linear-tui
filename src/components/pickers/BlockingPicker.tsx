@@ -27,8 +27,8 @@ export function BlockingPicker({
   const createRelation = useCreateRelation();
   const deleteRelation = useDeleteRelation();
   const { data } = useIssues({
-    teamId: config.team,
-    projectId: config.project,
+    teamId: config.teamId,
+    projectId: config.projectId,
     first: 100,
   });
 
@@ -116,7 +116,7 @@ export function BlockingPicker({
         // Relations to remove
         for (const [targetId, relationId] of relationMap) {
           if (!toggledIds.has(targetId)) {
-            deleteRelation.mutate(relationId);
+            deleteRelation.mutate({ relationId, issueId });
           }
         }
 

@@ -24,9 +24,9 @@ export function CreateIssueForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { data: states } = useWorkflowStates(config.team);
-  const { data: labels } = useLabels(config.team);
-  const { data: members } = useMembers(config.team);
+  const { data: states } = useWorkflowStates(config.teamId);
+  const { data: labels } = useLabels(config.teamId);
+  const { data: members } = useMembers(config.teamId);
 
   // Cycle through select options for current field
   const [selectIndex, setSelectIndex] = useState<Record<Field, number>>({
@@ -70,12 +70,12 @@ export function CreateIssueForm() {
       const result = await createIssue.mutateAsync({
         title: title.trim(),
         description: description.trim() || undefined,
-        teamId: config.team,
+        teamId: config.teamId,
         stateId: stateId ?? undefined,
         priority,
         assigneeId: assigneeId ?? undefined,
         labelIds: selectedLabelIds.length > 0 ? selectedLabelIds : undefined,
-        projectId: config.project ?? undefined,
+        projectId: config.projectId,
       });
       navigation.replace({ type: "issue-detail", issueId: result.id });
     } catch (e) {

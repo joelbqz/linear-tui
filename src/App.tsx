@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/react";
 import { useViewStack } from "./hooks/useViewStack.ts";
 import { AppContext } from "./hooks/useAppContext.ts";
-import { findLocalConfig, resolveConfig } from "./config/local.ts";
+import { findLocalConfig, resolveConfig, resolveIds } from "./config/local.ts";
 import type { ResolvedConfig } from "./config/local.ts";
 import { getClient } from "./config/client.ts";
 import type { LinearClient } from "@linear/sdk";
@@ -32,10 +32,11 @@ export function App() {
     async function loadConfig() {
       try {
         const result = await findLocalConfig();
-        const resolved = resolveConfig({}, result?.config ?? null);
-        if (resolved) {
+        const partial = resolveConfig({}, result?.config ?? null);
+        if (partial) {
+          const linearClient = await getClient(partial.workspace);
+          const resolved = await resolveIds(linearClient, partial);
           setConfig(resolved);
-          const linearClient = await getClient(resolved.workspace);
           setClient(linearClient);
         } else {
           setError(

@@ -28,8 +28,8 @@ export function IssueList({ width, onHighlight }: IssueListProps) {
 
   const { data, isLoading, error, refetch, fetchNextPage, hasNextPage } =
     useIssues({
-      teamId: config.team,
-      projectId: config.project,
+      teamId: config.teamId,
+      projectId: config.projectId,
     });
 
   const allIssues = useMemo(

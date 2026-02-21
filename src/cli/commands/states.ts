@@ -7,11 +7,8 @@ export async function statesCommand(args: string[]): Promise<void> {
 
   const { config, client } = await resolveCliConfig(flags);
 
-  // Team from positional arg, --team flag, or config
-  const teamId =
-    positional[0] ??
-    (typeof flags.team === "string" ? flags.team : null) ??
-    config.team;
+  // Team from config (already resolved to UUID by resolveCliConfig)
+  const teamId = config.teamId;
 
   if (!teamId) {
     console.error("Usage: linear-tui states <team-key>");

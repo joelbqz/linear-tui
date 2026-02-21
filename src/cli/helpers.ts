@@ -1,4 +1,4 @@
-import { findLocalConfig, resolveConfig } from "../config/local.ts";
+import { findLocalConfig, resolveConfig, resolveIds } from "../config/local.ts";
 import { getClient } from "../config/client.ts";
 import type { ResolvedConfig } from "../config/local.ts";
 import type { LinearClient } from "@linear/sdk";
@@ -56,7 +56,7 @@ export async function resolveCliConfig(flags: Record<string, string | boolean>):
   client: LinearClient;
 }> {
   const localResult = await findLocalConfig();
-  const config = resolveConfig(
+  const partial = resolveConfig(
     {
       workspace: typeof flags.workspace === "string" ? flags.workspace : undefined,
       team: typeof flags.team === "string" ? flags.team : undefined,
@@ -65,14 +65,15 @@ export async function resolveCliConfig(flags: Record<string, string | boolean>):
     localResult?.config ?? null,
   );
 
-  if (!config) {
+  if (!partial) {
     console.error(
       "No workspace/team configured. Run 'linear-tui init' or provide --workspace and --team flags.",
     );
     process.exit(1);
   }
 
-  const client = await getClient(config.workspace);
+  const client = await getClient(partial.workspace);
+  const config = await resolveIds(client, partial);
   return { config, client };
 }
 

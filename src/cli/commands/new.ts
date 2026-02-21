@@ -26,8 +26,7 @@ export async function newCommand(args: string[]): Promise<void> {
 
   const { config, client } = await resolveCliConfig(flags);
 
-  const teamId =
-    (typeof flags.team === "string" ? flags.team : null) ?? config.team;
+  const teamId = config.teamId;
 
   const input: CreateIssueInput = {
     title: flags.title as string,
@@ -111,8 +110,8 @@ export async function newCommand(args: string[]): Promise<void> {
     if (match) {
       input.projectId = match.id;
     }
-  } else if (config.project) {
-    input.projectId = config.project;
+  } else if (config.projectId) {
+    input.projectId = config.projectId;
   }
 
   const issue = await createIssue(client, input);

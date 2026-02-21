@@ -19,8 +19,8 @@ export function ParentPicker({
   const { config } = useAppContext();
   const updateIssue = useUpdateIssue();
   const { data } = useIssues({
-    teamId: config.team,
-    projectId: config.project,
+    teamId: config.teamId,
+    projectId: config.projectId,
     first: 100,
   });
 
