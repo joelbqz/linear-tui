@@ -3,8 +3,12 @@
   "module": "src/index.tsx",
   "type": "module",
   "private": true,
+  "bin": {
+    "linear-tui": "./src/cli/index.ts"
+  },
   "scripts": {
-    "dev": "bun run --watch src/index.tsx"
+    "dev": "bun run --watch src/index.tsx",
+    "start": "bun run src/cli/index.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"
@@ -13,8 +17,11 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "@linear/sdk": "^75.0.0",
     "@opentui/core": "^0.1.79",
     "@opentui/react": "^0.1.79",
+    "@tanstack/react-query": "^5.90.21",
+    "open": "^11.0.0",
     "react": "^19.2.4"
   }
 }
